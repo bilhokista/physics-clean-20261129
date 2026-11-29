@@ -8,10 +8,10 @@ function crossing(info) {
 }
 
 export const routes = [
-  crossing({ id:'cupola', name:'Cupola Gap', number:'01', right:24.5, budget:160, cargo:2.2, wind:0, detail:'17 m / Standard mail', note:'Carry the mail to the orange flag.', tint:'#ffb78f' }),
-  crossing({ id:'switchback', name:'Switchback', number:'02', right:22.5, budget:186, cargo:5.6, wind:0, detail:'15 m / Heavy freight', note:'The heavier parcel needs a stronger truss.', tint:'#ffcc92' }),
-  crossing({ id:'highwind', name:'Kestrel Reach', number:'03', right:26.5, budget:230, cargo:3.4, wind:17, detail:'19 m / Crosswind', note:'A crosswind rocks the cart and exposed members.', tint:'#f1c8a3' }),
-  crossing({ id:'free', name:'Open Cut', number:'∞', right:24.5, budget:Infinity, cargo:2.2, wind:0, detail:'17 m / Free build', note:'No budget and no dispatcher. Try anything.', tint:'#f3ba9b' })
+  crossing({ id:'cupola', name:'Cupola Gap', number:'01', right:24.5, budget:160, cargo:2.2, wind:0, detail:'17 m / Standard mail', note:'Carry the mail to the orange flag.', tint:'#ffb78f', sky:['#416974','#819c97','#d5b79a'], sun:[858,124,84] }),
+  crossing({ id:'switchback', name:'Switchback', number:'02', right:22.5, budget:158, cargo:5.6, wind:0, detail:'15 m / Heavy freight', note:'Carry the heavier parcel to the relay.', tint:'#ffcd8d', sky:['#536466','#a29375','#d5b688'], sun:[477,136,71] }),
+  crossing({ id:'highwind', name:'Kestrel Reach', number:'03', right:26.5, budget:222, cargo:3.4, wind:17, detail:'19 m / Crosswind', note:'Brace for wind once the cart leaves the depot.', tint:'#f6c89a', sky:['#36566b','#768da0','#a8b7ab'], sun:[740,102,75] }),
+  crossing({ id:'free', name:'Open Cut', number:'∞', right:24.5, budget:Infinity, cargo:2.2, wind:0, detail:'17 m / Free build', note:'No stock cap. Drop ballast and shove the rig.', tint:'#f6bc99', sky:['#514e66','#9c7f8b','#d6a990'], sun:[621,118,92] })
 ];
 
 export function trussBlueprint(route, style = 'reliable') {
@@ -34,5 +34,21 @@ export function trussBlueprint(route, style = 'reliable') {
   }
   add('brace', 'alloy', route.anchors[2], low[1]);
   add('brace', 'alloy', route.anchors[3], low[count-1]);
+  if(route.id==='highwind' && style==='reliable')return draft.map(p=>p.kind==='brace'?{...p,mat:'steel'}:p);
+  return draft;
+}
+
+export function ballastBlueprint(route) {
+  const draft=trussBlueprint(route);
+  const member=(kind,mat,a,b)=>draft.push({kind,mat,a,b});
+  const bottom=[[10,9.65],[13.5,10.15],[17,10.15],[20.5,9.65]];
+  for(let i=0;i<bottom.length-1;i++)member('deck','alloy',bottom[i],bottom[i+1]);
+  member('cable','steel',route.anchors[2],bottom[0]);
+  member('cable','steel',route.anchors[3],bottom[3]);
+  member('spring','steel',[11,6.65],bottom[0]);
+  member('spring','steel',[21,6.65],bottom[3]);
+  member('cable','steel',[12.5,4.15],bottom[1]);
+  member('cable','steel',[19.5,4.15],bottom[2]);
+  for(let i=0;i<8;i++)member('crate',i%3===0?'alloy':'steel',[12.5+i*.78,1.65+(i%3)*.75]);
   return draft;
 }

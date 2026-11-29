@@ -2,5 +2,5 @@
   { "name": "1-load-path.jpg", "query": "?shot=fracture&seed=1" },
   { "name": "2-survey.jpg", "query": "?shot=survey&seed=1" },
   { "name": "3-dispatch.jpg", "query": "?shot=receipt&seed=1" },
-  { "name": "4-field-manual.jpg", "query": "?shot=fieldbook&seed=1" }
+  { "name": "4-ballast.jpg", "query": "?shot=ballast&seed=1" }
 ]

@@ -50,6 +50,7 @@
         <div class="recorder-bottom"><span id="recorder-text">READY FOR SURVEY</span><time id="time">00.00 s</time></div>
       </section>
       <div id="status-line" class="status-line" aria-live="polite"></div>
+      <button id="focus-view" class="focus-view" title="Toggle the close view during a test (V)" aria-pressed="false" hidden>⌖ &nbsp; 1× VIEW</button>
       <aside id="receipt" class="receipt" hidden aria-label="Test result">
         <div class="receipt-kicker"><span id="receipt-code">DISPATCH NOTE</span><span id="receipt-seal">✓</span></div>
         <div id="stars" class="stars" aria-label="Stars"></div>
@@ -86,7 +87,7 @@
       <p class="book-intro">Build the line. Get the courier across. When bolts go orange, rewind and change the load path.</p>
       <div id="route-list" class="route-list"></div>
       <div class="book-actions"><button id="resume-book" class="paper-action">Continue build <span>→</span></button><button id="sample">Load example truss</button><button id="blank">Clear draft</button></div>
-      <p class="book-help">Drag pin to pin or click both ends. Gold cliff pins hold; triangles keep their shape. <b>Space</b> tests, <b>R</b> rewinds, <b>Alt</b> bypasses the grid. In Open Cut, click during a test to shove nearby parts.</p>
+      <p class="book-help">Drag pin to pin or click both ends. Gold cliff pins hold; triangles keep their shape. <b>Space</b> tests, <b>R</b> rewinds and marks the worst loads. <b>Shift-click</b> swaps a member to the selected material. In Open Cut, click during a test to shove nearby parts.</p>
     </div>
   </dialog>
 </body>

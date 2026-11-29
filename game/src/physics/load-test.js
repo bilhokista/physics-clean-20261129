@@ -64,6 +64,7 @@ export function createRig(draft, route, seed = 1) {
   });
 
   let tick = 0, broken = 0, peak = 0, travel = 0, status = 'rolling', finishTick = 0, lastHit = -99, lastNudge = -99;
+  let firstBreak = null;
   const events = [];
   let hit;
   world.on('post-solve', (contact, impulse) => {
@@ -92,7 +93,9 @@ export function createRig(draft, route, seed = 1) {
     item.broken = true;
     if (!item.joints.length) loosen(item);
     broken++;
-    events.push({ kind:'snap', x:point.x, y:point.y, force:Math.max(8, item.stress*9), mat:item.mat });
+    const event = { kind:'snap', x:point.x, y:point.y, force:Math.max(8, item.stress*9), mat:item.mat, member:item.index };
+    if (!firstBreak) firstBreak = { ...event, tick };
+    events.push(event);
   }
 
   function loosen(item) {
@@ -165,5 +168,5 @@ export function createRig(draft, route, seed = 1) {
   return { world, pins, members, chassis, cargo, wheels, step, nudge,
     drain:() => events.splice(0),
     get tick(){ return tick; }, get finishTick(){ return finishTick; }, get status(){ return status; },
-    get broken(){ return broken; }, get peak(){ return peak; }, get travel(){ return travel; } };
+    get firstBreak(){ return firstBreak; }, get broken(){ return broken; }, get peak(){ return peak; }, get travel(){ return travel; } };
 }

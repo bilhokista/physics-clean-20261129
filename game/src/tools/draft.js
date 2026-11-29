@@ -60,7 +60,14 @@ export function createPlacement(canvas, api) {
     const target=info(ev);
     const outside=target.x<0||target.x>WIDTH/SCALE||target.y<0||target.y>HEIGHT/SCALE;
     if (!outside) {
-      if(tool==='erase'){
+      if(ev.shiftKey && tool!=='erase') {
+        const item=nearest(target.x,target.y);
+        if(item && item.mat!==material) {
+          api.put(api.draft().map(p=>p===item?{...p,mat:material}:p));
+          api.toast('Material replaced. Test again to compare the load.');
+        }
+        anchor=null;
+      } else if(tool==='erase'){
         const item=nearest(target.x,target.y);
         if(item)api.put(api.draft().filter(p=>p!==item));
       } else if(tool==='crate')place(target.p);

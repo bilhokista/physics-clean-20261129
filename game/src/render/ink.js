@@ -1,6 +1,7 @@
 export const SCALE = 40;
 export const WIDTH = 1280;
 export const HEIGHT = 534;
+export const CLOSE_VIEW = { zoom:1.18, x:WIDTH*.5, y:HEIGHT*.56 };
 
 export function rng(seed) {
   let state = seed >>> 0;

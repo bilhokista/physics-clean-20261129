@@ -12,11 +12,12 @@ export function createTraces(seed) {
       const fracture=e.kind==='snap';
       const x=e.x*S,y=e.y*S;
       shake=Math.max(shake,fracture?3.1:Math.min(2,e.force*.18));
-      if(fracture||e.force>5)flashes.push({x,y,life:fracture?0.53:0.27, size:fracture?57:28, fracture});
-      for(let i=0; i<(fracture?27:8); i++) {
+      const duration=fracture?.74:.27;
+      if(fracture||e.force>5)flashes.push({x,y,life:duration,duration,size:fracture?56:28,fracture});
+      for(let i=0; i<(fracture?34:8); i++) {
         const angle=random()*Math.PI*2, speed=(.25+random())*(fracture?155:67);
         const glint=fracture&&i<12, dust=!glint&&i%3!==0;
-        particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(dust?37:10), life:0.18+random()*(dust?.65:.53), age:0, color:glint?'#ffd070':dust?'#e8c49a':materials[e.mat]?.light??'#f0d8ad', r:dust?4+random()*12:1+random()*3, angle, glint, dust});
+        particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(dust?31:10), life:(fracture?.32:.18)+random()*(dust?.68:.58), age:0, color:glint?'#ffe18d':dust?'#f1be87':materials[e.mat]?.light??'#f0d8ad', r:dust?4+random()*12:1+random()*4.2, angle, glint, dust});
       }
     }
     for(let i=particles.length-1;i>=0;i--) {
@@ -46,21 +47,27 @@ export function createTraces(seed) {
     c.save();
     for(const q of particles) {
       const fade=1-q.age/q.life;
-      c.globalAlpha=fade*(q.dust?.35:.95);
+      c.globalAlpha=fade*(q.dust?.31:.99);
       if(q.dust) {
-        const r=q.r*(.6+q.age*2.8);
+        const r=q.r*(.6+q.age*2.6);
         dot(c,q.x,q.y,r,q.color);
       } else if(q.glint) {
-        line(c,[[q.x-q.vx*.025,q.y-q.vy*.025],[q.x,q.y]],q.color,1.2+q.r*.4);
+        line(c,[[q.x-q.vx*.032,q.y-q.vy*.032],[q.x,q.y]],q.color,1.3+q.r*.54);
       } else {
         const u=Math.cos(q.angle)*q.r, v=Math.sin(q.angle)*q.r;
         polygon(c,[[q.x+u,q.y+v],[q.x-u,q.y-v],[q.x+v*.8,q.y-u*.8]],q.color,'#91462a',.7);
       }
     }
     for(const f of flashes) {
-      const t=f.life/(f.fracture?.53:.27), r=f.size*(1-t*.82);
-      c.globalAlpha=t*.68;dot(c,f.x,f.y,r,null,'#ffe4a1',1.6);
-      c.globalAlpha=t*.5;dot(c,f.x,f.y,Math.max(6,r*.62),null,'#ff944e',1.1);
+      const t=f.life/f.duration, r=f.size*(1-t*.82);
+      c.globalAlpha=t*.6;dot(c,f.x,f.y,r,null,'#ffe4a1',1.35);
+      if(f.fracture) {
+        c.globalAlpha=t*.75;
+        for(let i=0;i<8;i++) {
+          const angle=Math.PI*i/4+f.x*.04, dx=Math.cos(angle), dy=Math.sin(angle);
+          line(c,[[f.x+dx*r*.77,f.y+dy*r*.77],[f.x+dx*r,f.y+dy*r]],'#ffcf84',2);
+        }
+      }
       if(t>.52){c.globalAlpha=(t-.52)*1.25;dot(c,f.x,f.y,6+t*6,'#ffcd77');}
     }
     c.restore();

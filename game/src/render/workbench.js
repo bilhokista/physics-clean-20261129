@@ -1,7 +1,7 @@
 import { pointKey, partError } from '../parts/catalog.js';
 import { paintCanyon, paintRelay } from './canyon-print.js';
 import { paintCart, paintMember, paintPin } from './hardware.js';
-import { SCALE as S, WIDTH as W, HEIGHT as H, dot, line, words } from './ink.js';
+import { SCALE as S, WIDTH as W, HEIGHT as H, CLOSE_VIEW, dot, line, words } from './ink.js';
 
 function surveyGrid(c, route) {
   const l=route.left*S,r=route.right*S;
@@ -22,6 +22,26 @@ function meter(c, y, route) {
   for(const x of [a,b])line(c,[[x,y-5],[x,y+5]],'#e6e4b4a2',1);
   c.fillStyle='#294d47';c.fillRect(mid-46,y-9,92,19);
   words(c,`${route.right-route.left}.0 m SPAN`,mid,y+4,{align:'center',font:'bold 11px monospace',color:'#dfd5ac'});
+}
+
+function loadTag(c, x, y, label, align = 1) {
+  const color='#ffd090', left=align<0, edge=x+align*45, w=label.length*7+14, box=left?edge-w:edge;
+  c.setLineDash([3,3]);line(c,[[x,y],[x+align*18,y+24],[edge,y+24]],color,1.25);c.setLineDash([]);
+  dot(c,x,y,10,null,color,1.6);dot(c,x,y,2.8,'#e2754f');
+  c.fillStyle='#233c37';c.fillRect(box,y+13,w,22);
+  line(c,[[box,y+13],[box+w,y+13]],'#e69060',1.5);
+  words(c,label,box+7,y+28,{color,font:'bold 11px monospace'});
+}
+
+function loadSheet(c, draft, notes) {
+  for(const p of draft) {
+    const note=notes.get(p);
+    if(!note || !p.b)continue;
+    const x=(p.a[0]+p.b[0])*S/2,y=(p.a[1]+p.b[1])*S/2;
+    line(c,[p.a.map(v=>v*S),p.b.map(v=>v*S)],note.first?'#e36943bd':'#ffd4837c',12);
+    if(note.first)loadTag(c,x,y,`${note.label}  /  ${note.peak}%`,x<W*.5?-1:1);
+    else dot(c,x,y,5,'#ffe2a4','#a5583c',2);
+  }
 }
 
 function guide(c, route, draft, preview) {
@@ -54,18 +74,20 @@ export function createWorkbench(canvas) {
   const c=canvas.getContext('2d',{alpha:false});
   const plate=document.createElement('canvas');plate.width=W;plate.height=H;
   let scene;
-  function render({ route, draft, rig, traces, preview, seed, stressView }) {
+  function render({ route, draft, rig, traces, preview, seed, stressView, focus, notes }) {
     const scenery=`${route.id}/${seed}`;
     if(scene!==scenery) {paintCanyon(plate.getContext('2d'),route,seed);scene=scenery;}
     const t=rig?.tick/120||0;
     const shake=rig?traces.shake:0;
     c.save();
     c.drawImage(plate,0,0);
-    c.translate(Math.sin(t*113)*shake,Math.cos(t*177)*shake*.6);
-    if(shake>.15)c.drawImage(plate,0,0);
+    const zoom=rig&&focus?CLOSE_VIEW.zoom:1;
+    c.translate(Math.sin(t*113)*shake-(zoom-1)*CLOSE_VIEW.x,Math.cos(t*177)*shake*.6-(zoom-1)*CLOSE_VIEW.y);
+    c.scale(zoom,zoom);
+    if(shake>.15||zoom!==1)c.drawImage(plate,0,0);
     paintRelay(c,route,t,rig?.status==='delivered');
     if(!rig)surveyGrid(c,route);
-    meter(c,497,route);
+    if(zoom===1)meter(c,497,route);
     const drawn=rig?rig.members:draft;
     for(const kind of ['cable','spring','brace','deck','crate'])for(const p of drawn)if(p.kind===kind) {
       paintMember(c,rig&&!stressView?{...p,stress:0}:p,!!rig);
@@ -73,7 +95,8 @@ export function createWorkbench(canvas) {
     const fixed=new Set(route.anchors.map(pointKey));
     if(rig) {
       for(const {body,fixed:isFixed} of rig.pins.values()){
-        const {x,y}=body.getPosition();paintPin(c,x*S,y*S,isFixed);
+        if(isFixed)continue;
+        const {x,y}=body.getPosition();paintPin(c,x*S,y*S);
       }
     } else {
       const points=new Map(draft.flatMap(p=>p.b?[p.a,p.b]:[]).map(p=>[pointKey(p),p]));
@@ -82,8 +105,14 @@ export function createWorkbench(canvas) {
     for(const a of route.anchors)paintPin(c,a[0]*S,a[1]*S,true,!rig);
     if(rig)traces.behind(c,rig);
     paintCart(c,rig,route.road);
-    if(rig)traces.paint(c);
-    if(!rig)guide(c,route,draft,preview);
+    if(rig) {
+      traces.paint(c);
+      const report=rig.firstBreak;
+      if(stressView && report && rig.tick-report.tick<125 && report.y<10.05) loadTag(c,report.x*S,report.y*S,'FIRST SNAP',report.x<16?-1:1);
+    } else {
+      if(stressView&&notes?.size)loadSheet(c,draft,notes);
+      guide(c,route,draft,preview);
+    }
     c.restore();
   }
   return {render};

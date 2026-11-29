@@ -62,8 +62,8 @@ function foreground(c, route, seed) {
   const lx=route.left*S, rx=route.right*S, y=route.road*S+2;
   escarpment(c, lx, 1, y, seed+29);
   escarpment(c, rx, -1, y, seed+92);
-  post(c, 111, y-8, 1);
-  post(c, W-31, y-8, 1);
+  post(c, lx-166, y-8, 1);
+  post(c, W-119, y-8, -1);
   runway(c,0,lx,y,1); runway(c,rx,W,y,-1);
   function mount(x, down, direction) {
     c.save(); c.translate(x,down); c.scale(direction,1);
@@ -76,16 +76,16 @@ function foreground(c, route, seed) {
   mount(lx,6.65*S,1); mount(lx,9.15*S,1); mount(rx,6.65*S,-1); mount(rx,9.15*S,-1);
   line(c, [[lx-30,y+18],[lx-28,y+91]], '#b19265',3);
   line(c, [[rx+33,y+18],[rx+31,y+91]], '#9e8268',3);
-  words(c,'DEPOT  /  A',23,y+31,{font:'bold 13px monospace',color:'#eecaa2'});
-  words(c,'RELAY  /  B',W-23,y+31,{font:'bold 13px monospace',color:'#eecaa2',align:'right'});
+  words(c,'DEPOT  /  A',lx-169,y+32,{font:'bold 13px monospace',color:'#eecaa2'});
+  words(c,'RELAY  /  B',Math.min(W-131,rx+117),y+32,{font:'bold 13px monospace',color:'#eecaa2',align:'right'});
 }
 
 export function paintCanyon(c, route, seed) {
   const rnd = rng(seed*23+45);
   const sky = c.createLinearGradient(0,0,0,H);
-  sky.addColorStop(0,'#486e76'); sky.addColorStop(0.26,'#819c97'); sky.addColorStop(0.62,'#d5b79a'); sky.addColorStop(1,'#718f7d');
+  sky.addColorStop(0,route.sky[0]); sky.addColorStop(0.26,route.sky[1]); sky.addColorStop(0.62,route.sky[2]); sky.addColorStop(1,'#718f7d');
   c.fillStyle=sky; c.fillRect(0,0,W,H);
-  const sunX=858, sunY=111, sunR=84;
+  const [sunX,sunY,sunR]=route.sun;
   dot(c,sunX,sunY,sunR+4,null,'#f6dbad64');
   dot(c,sunX,sunY,sunR,route.tint);
   c.save(); c.beginPath(); c.arc(sunX,sunY,sunR,0,Math.PI*2); c.clip();
@@ -111,6 +111,9 @@ export function paintCanyon(c, route, seed) {
     const x=593+i*29+rnd()*8,y=134+i*8+rnd()*7;
     line(c,[[x-6,y-1],[x,y+1],[x+5,y-3]],'#29484d',1.3);
   }
+  const fog=c.createLinearGradient(0,290,0,H);
+  fog.addColorStop(0,'#edc9a600');fog.addColorStop(.69,'#b0be9a12');fog.addColorStop(1,'#122b2b6b');
+  c.fillStyle=fog;c.fillRect(0,290,W,H-290);
   foreground(c,route,seed);
   for(let i=0;i<9600;i++) {
     const x=rnd()*W,y=rnd()*H;
