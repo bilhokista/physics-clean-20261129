@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172d2c">
+  <title>Knot Atlas — Canyon Post</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23edb96b'/%3E%3Cpath d='M5 24 11 7l6 17 6-17 4 17z' fill='none' stroke='%23213e37' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="workshop.css">
+  <script src="vendor/planck.min.js" defer></script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <main id="workshop">
+    <header class="topline">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 42 42" aria-hidden="true"><path d="M4 30 12 10l9 20 9-20 8 20H4Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 10h18M21 30v5" fill="none" stroke="currentColor" stroke-width="1.3"/><g fill="currentColor"><circle cx="12" cy="10" r="3.2"/><circle cx="30" cy="10" r="3.2"/><circle cx="21" cy="30" r="3"/></g></svg>
+        <div><div class="wordmark">KNOT<span> / </span>ATLAS</div><div class="brand-kicker">CANYON POST &amp; LOAD OFFICE</div></div>
+      </div>
+      <nav class="transport" aria-label="Test controls">
+        <button id="test" class="run-button" title="Test or pause (Space)"><span id="test-symbol">▶</span><span id="test-label">Test run</span><kbd>␣</kbd></button>
+        <div class="clock-controls">
+          <button id="rewind" title="Rewind to the build (R)">↶ <span>Rewind</span></button>
+          <button id="step" title="Advance one 120 Hz tick (.)">▹▏ <span>Step</span></button>
+          <button id="speed" title="Toggle quarter speed (T)">1×</button>
+        </div>
+      </nav>
+      <div class="extras">
+        <button id="audio" title="Enable sound (M)" aria-pressed="false">Sound off</button>
+        <button id="routes" title="Route selection and instructions">☷ <span>Routes</span></button>
+      </div>
+    </header>
+
+    <section id="stage" aria-label="Canyon construction area">
+      <canvas id="world" width="1280" height="534" aria-label="Bridge workbench. Use the mouse to place members and test the bridge."></canvas>
+      <section class="routeplate" aria-label="Route objective">
+        <div class="plate-head"><b id="station">LINE 01</b><span id="mode" class="mode">ASSEMBLY</span></div>
+        <h1 id="route-name">Cupola Gap</h1>
+        <p id="route-note">Carry the mail to the orange flag.</p>
+        <div class="route-progress"><i id="travel-bar"></i></div>
+        <div class="route-tail"><span id="journey">DEPOT A → RELAY B</span><b id="distance">0% ACROSS</b></div>
+      </section>
+      <section class="recorder" aria-label="Telemetry">
+        <div class="recorder-top"><span><i id="signal"></i> LOAD RECORDER</span><button id="stress" title="Toggle heat colors (H)" aria-pressed="true">HEAT ON</button></div>
+        <div class="recorder-figures">
+          <div><strong id="stock">0</strong><small>STOCK</small></div>
+          <div><strong id="load">0<span>%</span></strong><small>PEAK LOAD</small></div>
+          <div><strong id="breaks">0</strong><small>SNAPS</small></div>
+        </div>
+        <div class="recorder-bottom"><span id="recorder-text">READY FOR SURVEY</span><time id="time">00.00 s</time></div>
+      </section>
+      <div id="status-line" class="status-line" aria-live="polite"></div>
+      <aside id="receipt" class="receipt" hidden aria-label="Test result">
+        <div class="receipt-kicker"><span id="receipt-code">DISPATCH NOTE</span><span id="receipt-seal">✓</span></div>
+        <div id="stars" class="stars" aria-label="Stars"></div>
+        <h2 id="receipt-heading"></h2>
+        <p id="receipt-copy"></p>
+        <div id="receipt-stats" class="receipt-stats"></div>
+        <button id="revise" class="paper-action">Revise build <span>↶</span></button>
+      </aside>
+    </section>
+
+    <footer class="supply">
+      <section class="kit" aria-label="Part toolbar">
+        <div class="tray-head"><b>PARTS TRAY</b><span id="tool-hint">Road surface. Wheels can roll on it.</span></div>
+        <div id="tools" class="tools"></div>
+      </section>
+      <section class="finish" aria-label="Material picker">
+        <div class="tray-head"><b>MATERIAL</b><span id="material-hint">1× STOCK</span></div>
+        <div id="materials" class="materials"></div>
+      </section>
+      <section class="files" aria-label="Build history and files">
+        <div class="tray-head"><b>BUILD SHEET</b><span>½ m GRID</span></div>
+        <div class="file-buttons">
+          <button id="undo" title="Undo (Ctrl+Z)">↶ Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z)">↷ Redo</button>
+          <button id="save" title="Save a draft to this browser">↓ Save</button><button id="load-file" title="Load the saved draft">↑ Load</button>
+        </div>
+      </section>
+    </footer>
+  </main>
+
+  <dialog id="route-book" aria-labelledby="book-title">
+    <div class="book-edge"><span>KNOT ATLAS &nbsp;/&nbsp; FIELD MANUAL</span><button id="close-book" aria-label="Close route book">×</button></div>
+    <div class="book-main">
+      <div class="book-title-row"><div><p class="rubric">CANYON POST SERVICE &nbsp;●&nbsp; VOL. 01</p><h2 id="book-title">The long way<br>is <em>across.</em></h2></div><svg class="book-mark" viewBox="0 0 150 100" aria-hidden="true"><circle cx="99" cy="32" r="25" fill="#d98b59"/><path d="M7 83h136M16 67l28-34 28 34 27-34 35 34H16zM44 33h55" stroke="#284946" stroke-width="4" fill="none"/><path d="M24 92h92m-87-65L43 15h26m-10 8h15" fill="none" stroke="#a08661" stroke-width="1.6"/><g fill="#f3d7a2" stroke="#284946" stroke-width="2"><circle cx="16" cy="67" r="5"/><circle cx="44" cy="33" r="5"/><circle cx="72" cy="67" r="5"/><circle cx="99" cy="33" r="5"/><circle cx="134" cy="67" r="5"/></g></svg></div>
+      <p class="book-intro">Build the line. Get the courier across. When bolts go orange, rewind and change the load path.</p>
+      <div id="route-list" class="route-list"></div>
+      <div class="book-actions"><button id="resume-book" class="paper-action">Continue build <span>→</span></button><button id="sample">Load example truss</button><button id="blank">Clear draft</button></div>
+      <p class="book-help">Drag pin to pin or click both ends. Gold cliff pins hold; triangles keep their shape. <b>Space</b> tests, <b>R</b> rewinds, <b>Alt</b> bypasses the grid. In Open Cut, click during a test to shove nearby parts.</p>
+    </div>
+  </dialog>
+</body>
+</html>
