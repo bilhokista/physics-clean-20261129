@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, type DossierCaps } from './vendor/makefun-game.ts';
@@ -27,6 +27,19 @@ function checkImageManifest(): void {
   }
 }
 
+function copyTree(source: string, target: string): void {
+  const info = lstatSync(source);
+  if (info.isDirectory()) {
+    // Fresh modes, never the archive's potentially read-only permissions.
+    mkdirSync(target, { mode:0o755 });
+    for (const name of readdirSync(source).sort()) copyTree(join(source, name), join(target, name));
+  } else if (info.isFile()) {
+    writeFileSync(target, readFileSync(source), { flag:'wx', mode:0o644 });
+  } else {
+    throw new Error(`Expected a plain file or directory: ${source}`);
+  }
+}
+
 function exportWorkshop(): void {
   checkImageManifest();
   for (const name of folders) if (within(destination, resolve(root, name))) {
@@ -46,7 +59,7 @@ function exportWorkshop(): void {
   // particular, deleted images must not linger when reusing an output path.
   const stage = mkdtempSync(join(out, '.knot-export-'));
   try {
-    for (const name of folders) cpSync(join(root, name), join(stage, name), { recursive:true });
+    for (const name of folders) copyTree(join(root, name), join(stage, name));
     const dossier = buildDossier(stage, caps);
     if (dossier.length > 1.5 * 1024 * 1024) throw new Error('Dossier exceeds its 1.5 MiB cap.');
     writeFileSync(join(stage, 'dossier.json'), dossier);
@@ -55,9 +68,15 @@ function exportWorkshop(): void {
       rmSync(target, { recursive:true, force:true });
       renameSync(join(stage, name), target);
     }
-  } finally {
-    rmSync(stage, { recursive:true, force:true });
+  } catch (error) {
+    try {
+      rmSync(stage, { recursive:true, force:true });
+    } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], 'Export failed and its staging directory could not be removed.');
+    }
+    throw error;
   }
+  rmSync(stage, { recursive:true, force:true });
 }
 
 exportWorkshop();
